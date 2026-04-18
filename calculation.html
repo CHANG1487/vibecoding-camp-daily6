@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>妙麗歲數計算機 🐾</title>
+    <style>
+      /* CSS 視覺風格設計 */
+      :root {
+        --bg-color: #fff8e7; /* 溫馨暖黃底色 */
+        --card-bg: #ffffff;
+        --primary-color: #d4a373; /* 淺棕色/柯基毛色 */
+        --primary-hover: #c08d5d;
+        --text-main: #5c4033; /* 深棕色字體，溫和不刺眼 */
+        --text-light: #8b5a2b;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          "Helvetica Neue", Arial, "LiHei Pro", "微軟正黑體", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .calculator-card {
+        background-color: var(--card-bg);
+        width: 100%;
+        max-width: 400px;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 8px 24px rgba(139, 90, 43, 0.1);
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 1.6rem;
+        color: var(--text-main);
+        margin-bottom: 5px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .header p {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        margin-bottom: 25px;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        margin-bottom: 20px;
+      }
+
+      .input-group label {
+        font-weight: bold;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+      }
+
+      .input-group input[type="date"] {
+        padding: 12px;
+        font-size: 1rem;
+        border: 2px solid #efefef;
+        border-radius: 10px;
+        color: var(--text-main);
+        outline: none;
+        transition: border-color 0.3s ease;
+        font-family: inherit;
+      }
+
+      .input-group input[type="date"]:focus {
+        border-color: var(--primary-color);
+      }
+
+      button {
+        width: 100%;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 14px;
+        font-size: 1rem;
+        font-weight: bold;
+        border-radius: 10px;
+        cursor: pointer;
+        transition:
+          background-color 0.3s ease,
+          transform 0.1s ease;
+      }
+
+      button:hover {
+        background-color: var(--primary-hover);
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      .result-container {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 2px dashed #efefef;
+        display: none; /* 預設隱藏，計算後顯示 */
+        animation: fadeIn 0.5s ease;
+      }
+
+      .result-container.show {
+        display: block;
+      }
+
+      .result-item {
+        margin-bottom: 15px;
+      }
+
+      .result-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .result-label {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        margin-bottom: 5px;
+      }
+
+      .result-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--primary-color);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="calculator-card">
+      <div class="header">
+        <h1>妙麗歲數計算機 🐶</h1>
+        <p>輕鬆換算狗狗與人類的年齡</p>
+      </div>
+
+      <div class="input-group">
+        <label for="dob">選擇妙麗的出生年月日</label>
+        <input type="date" id="dob" required />
+      </div>
+
+      <button onclick="calculateAges()">開始計算</button>
+
+      <div class="result-container" id="result-container">
+        <div class="result-item">
+          <div class="result-label">實際犬齡</div>
+          <div class="result-value" id="actual-age">0 歲 0 個月</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">換算人類年齡</div>
+          <div class="result-value" id="human-age">約 0 歲</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // JavaScript 邏輯計算
+      function calculateAges() {
+        const dobInput = document.getElementById("dob").value;
+        const resultContainer = document.getElementById("result-container");
+
+        // 檢查使用者是否已輸入日期
+        if (!dobInput) {
+          alert("請先選擇妙麗的出生年月日喔！");
+          return;
+        }
+
+        const dob = new Date(dobInput);
+        const today = new Date();
+
+        // 防呆機制：出生日期不能晚於今天
+        if (dob > today) {
+          alert("出生日期不能晚於今天！");
+          return;
+        }
+
+        // 【邏輯 1：計算實際犬齡（歲與月）】
+        // 先算出總共經過了幾個月，這樣可以避免跨年與跨月時的進位問題
+        let totalMonths =
+          (today.getFullYear() - dob.getFullYear()) * 12 +
+          (today.getMonth() - dob.getMonth());
+
+        // 如果這個月的「日子」還沒到，代表還沒滿一整個月，總月數需扣 1
+        if (today.getDate() < dob.getDate()) {
+          totalMonths--;
+        }
+
+        // 將總月數轉換為「歲」與「月」
+        const actualYears = Math.floor(totalMonths / 12);
+        const actualMonths = totalMonths % 12;
+
+        // 【邏輯 2：換算人類年齡】
+        // 根據參考文獻：小型犬第 1 年約等於 15 歲，第 2 年約等於 24 歲，之後每年加 4 歲。
+        // 為了讓不到一歲或歲數有零頭的狗狗也能精準計算，我們採用「月比例」來進行小數點換算。
+        let humanAge = 0;
+
+        if (totalMonths <= 12) {
+          // 0 到 1 歲階段：12 個月對應 15 歲人類年齡
+          humanAge = (totalMonths / 12) * 15;
+        } else if (totalMonths <= 24) {
+          // 1 到 2 歲階段：第 2 年增加了 9 歲（從 15 變 24）
+          humanAge = 15 + ((totalMonths - 12) / 12) * 9;
+        } else {
+          // 2 歲以上階段：每年固定增加 4 歲
+          humanAge = 24 + ((totalMonths - 24) / 12) * 4;
+        }
+
+        // 【邏輯 3：將計算結果渲染至畫面】
+        // 人類年齡保留一位小數點，讓結果看起來更專業且清晰
+        document.getElementById("actual-age").textContent =
+          `${actualYears} 歲 ${actualMonths} 個月`;
+        document.getElementById("human-age").textContent =
+          `約 ${humanAge.toFixed(1)} 歲`;
+
+        // 顯示結果區塊
+        resultContainer.classList.add("show");
+      }
+    </script>
+  </body>
+</html>
