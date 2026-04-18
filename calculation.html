@@ -7,11 +7,11 @@
     <style>
       /* CSS 視覺風格設計 */
       :root {
-        --bg-color: #fff8e7; /* 溫馨暖黃底色 */
+        --bg-color: #fff8e7;
         --card-bg: #ffffff;
-        --primary-color: #d4a373; /* 淺棕色/柯基毛色 */
+        --primary-color: #d4a373;
         --primary-hover: #c08d5d;
-        --text-main: #5c4033; /* 深棕色字體，溫和不刺眼 */
+        --text-main: #5c4033;
         --text-light: #8b5a2b;
       }
 
@@ -114,7 +114,7 @@
         margin-top: 25px;
         padding-top: 20px;
         border-top: 2px dashed #efefef;
-        display: none; /* 預設隱藏，計算後顯示 */
+        display: none;
         animation: fadeIn 0.5s ease;
       }
 
@@ -181,65 +181,72 @@
     </div>
 
     <script>
-      // JavaScript 邏輯計算
-      function calculateAges() {
+      /**
+       * 網頁初始化：當 DOM 載入完成後檢查是否有 localStorage 緩存
+       */
+      window.addEventListener("DOMContentLoaded", () => {
+        const savedDob = localStorage.getItem("dog_dob");
+        if (savedDob) {
+          // 如果有舊資料，填入輸入框並自動計算
+          document.getElementById("dob").value = savedDob;
+          calculateAges(false); // 傳入 false 表示這是自動載入，不顯示警示訊息
+        }
+      });
+
+      /**
+       * 核心計算邏輯
+       * @param {boolean} showAlert - 是否在錯誤時顯示 alert (自動載入時設為 false)
+       */
+      function calculateAges(showAlert = true) {
         const dobInput = document.getElementById("dob").value;
         const resultContainer = document.getElementById("result-container");
 
-        // 檢查使用者是否已輸入日期
         if (!dobInput) {
-          alert("請先選擇妙麗的出生年月日喔！");
+          if (showAlert) alert("請先選擇妙麗的出生年月日喔！");
           return;
         }
 
         const dob = new Date(dobInput);
         const today = new Date();
 
-        // 防呆機制：出生日期不能晚於今天
         if (dob > today) {
-          alert("出生日期不能晚於今天！");
+          if (showAlert) alert("出生日期不能晚於今天！");
           return;
         }
 
-        // 【邏輯 1：計算實際犬齡（歲與月）】
-        // 先算出總共經過了幾個月，這樣可以避免跨年與跨月時的進位問題
+        // 【儲存邏輯】將正確的日期字串存入瀏覽器快取
+        localStorage.setItem("dog_dob", dobInput);
+
+        // 【計算實際犬齡】
         let totalMonths =
           (today.getFullYear() - dob.getFullYear()) * 12 +
           (today.getMonth() - dob.getMonth());
-
-        // 如果這個月的「日子」還沒到，代表還沒滿一整個月，總月數需扣 1
         if (today.getDate() < dob.getDate()) {
           totalMonths--;
         }
 
-        // 將總月數轉換為「歲」與「月」
+        // 處理負值情況（如當天剛好是生日）
+        if (totalMonths < 0) totalMonths = 0;
+
         const actualYears = Math.floor(totalMonths / 12);
         const actualMonths = totalMonths % 12;
 
-        // 【邏輯 2：換算人類年齡】
-        // 根據參考文獻：小型犬第 1 年約等於 15 歲，第 2 年約等於 24 歲，之後每年加 4 歲。
-        // 為了讓不到一歲或歲數有零頭的狗狗也能精準計算，我們採用「月比例」來進行小數點換算。
+        // 【換算人類年齡】採用月比例精確計算
         let humanAge = 0;
-
         if (totalMonths <= 12) {
-          // 0 到 1 歲階段：12 個月對應 15 歲人類年齡
           humanAge = (totalMonths / 12) * 15;
         } else if (totalMonths <= 24) {
-          // 1 到 2 歲階段：第 2 年增加了 9 歲（從 15 變 24）
           humanAge = 15 + ((totalMonths - 12) / 12) * 9;
         } else {
-          // 2 歲以上階段：每年固定增加 4 歲
           humanAge = 24 + ((totalMonths - 24) / 12) * 4;
         }
 
-        // 【邏輯 3：將計算結果渲染至畫面】
-        // 人類年齡保留一位小數點，讓結果看起來更專業且清晰
+        // 【渲染結果】
         document.getElementById("actual-age").textContent =
           `${actualYears} 歲 ${actualMonths} 個月`;
         document.getElementById("human-age").textContent =
           `約 ${humanAge.toFixed(1)} 歲`;
 
-        // 顯示結果區塊
         resultContainer.classList.add("show");
       }
     </script>
